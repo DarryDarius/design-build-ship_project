@@ -1,7 +1,9 @@
 import { buildPlans, clock, minutes, timelineDetails } from './scheduler.js';
 import { changeSummary, openLabel, renderComparisonTracks, renderTimeline, timeLabel } from './timeline.js';
+import { connectOutlook } from './outlook.js';
 
 const $ = selector => document.querySelector(selector);
+const renderOutlook = connectOutlook($('#plan-outlook'));
 const storageKey = 'parallel-days-v1';
 const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const minuteNow = (d = new Date()) => d.getHours() * 60 + d.getMinutes();
@@ -299,6 +301,7 @@ function renderSelection() {
   $('#detail-summary').textContent = openLabel(plan);
   renderTimeline($('#result-axis'), $('#timeline'), draft.input, plan, draft.previous);
   notice('#detail-change', draft.previous ? changeSummary(draft.previous, draft.input, plan).tasks : '');
+  renderOutlook(plan, draft);
 }
 
 function renderResults() {
@@ -495,6 +498,10 @@ $('#resume-plan').addEventListener('click', () => {
   showConfirmed();
 });
 $('#back-confirmed').addEventListener('click', showConfirmed);
+$('#view-outlook').addEventListener('click', () => {
+  $('#plan-outlook').scrollIntoView({ block: 'start' });
+  $('#outlook-title').focus({ preventScroll: true });
+});
 $('#show-saved').addEventListener('click', showConfirmed);
 $('#edit-plan').addEventListener('click', () => {
   input = structuredClone(draft.input);

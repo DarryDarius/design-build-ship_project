@@ -1,5 +1,10 @@
 # Parallel Days verification
 
+## Look ahead · November 29, 2026
+
+- Reading estimates use the selected plan’s reading duration, pages remaining, reading speed, and weekly frequency. The example’s 60-minute block at 20 pages per hour could cover 20 of 200 pages, with 10 sessions needed and completion by week 4 at three sessions per week.
+- Chromium checks at 320px, 390px, and 1440px verified the estimate, deferred reading, same-session completion, invalid input, separate book goals, and the mobile link to the outlook. The 14 unit tests passed, including fractional page progress and rounding at the end of a book.
+
 ## Comparison time strips · November 29, 2026
 
 - Each option shows its schedule on the same scale. The 45-minute sample delay aligned the fixed class across all three options and showed one 30-minute gap, two 30-minute gaps, and a 30- plus 90-minute gap.
