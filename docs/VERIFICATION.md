@@ -1,5 +1,10 @@
 # Parallel Days verification
 
+## Comparison time strips · November 29, 2026
+
+- Each option shows its schedule on the same scale. The 45-minute sample delay aligned the fixed class across all three options and showed one 30-minute gap, two 30-minute gaps, and a 30- plus 90-minute gap.
+- Chromium checks passed at 320px, 390px, and 1440px, including keyboard selection, short planning windows, and matching intervals in the selected plan's detailed timeline. At 390px, the first two options fit above the fold. The comparison screenshots below show the time strips.
+
 ## Previous-plan navigation · November 29, 2026
 
 - Chromium checks at 390px and 1440px covered returning across days and reopening a plan whose window ended earlier that day. Both open the homepage with **View previous plan**. The previous view preserves the saved timeline and offers **Plan the rest of today** directly.
@@ -9,7 +14,7 @@
 
 - Two desktop Chrome participant reports informed the follow-up. Both reported completing independently. A physical-phone trial remains open. [Trial notes](USER_TRIALS.md)
 - On production at 390px and 1440px, fresh Chromium sessions exercised both reported scenarios with synthetic schedules. The fixed 7:00–7:30 PM commitment appeared above the cards in both options. The 4:20 → 5:05 PM scenario showed the previous start, the current start, and the portion outside the revised plan. Its 5- and 10-minute gaps and confirmed 5:05 PM axis were verified.
-- The sample still fit its first two options on the first screen at 390px. The comparison screenshots below show the follow-up release. The other views were carried forward from the initial release. [Follow-up production deployment](https://vercel.com/darius-e0cc/project/B49QXy8qRYop7SnrTuy2qafECYkt)
+- The sample still fit its first two options on the first screen at 390px. [Follow-up production deployment](https://vercel.com/darius-e0cc/project/B49QXy8qRYop7SnrTuy2qafECYkt)
 
 ## v2 · November 26, 2026
 

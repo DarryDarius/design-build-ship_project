@@ -37,29 +37,31 @@ export function changeSummary(previous, input, plan) {
   return { time: `${starts} · ${available}`, tasks: details.join(' · ') || 'The same tasks remain scheduled.' };
 }
 
-export function renderTimeline(axis, list, input, plan, previous = null) {
+function timelineWindow(input, previous) {
   const start = minutes(input.start);
   const end = minutes(input.end);
   const previousStart = previous ? minutes(previous.input.start) : start;
   const origin = Math.min(previousStart, start);
   const limit = previous ? Math.max(minutes(previous.input.end), end) : end;
-  const timing = timelineDetails(plan.blocks, start, end);
-  const entries = [...timing.blocks, ...timing.openIntervals.map(([a, b]) => ({
+  return { start, end, previousStart, origin, limit };
+}
+
+function timelineEntries({ blocks, openIntervals }) {
+  return [...blocks, ...openIntervals.map(([a, b]) => ({
     kind: 'open', title: 'Open time', start: a, end: b,
   }))].sort((a, b) => a.start - b.start);
+}
 
-  const scale = document.createElement('div');
-  scale.className = 'axis-scale';
-  for (const text of [
-    origin < start ? `Previous start · ${timeLabel(origin)}` : timeLabel(origin),
-    end < limit ? `Previous finish · ${timeLabel(limit)}` : timeLabel(limit),
-  ]) {
+function tickLabels(labels) {
+  return labels.map(text => {
     const label = document.createElement('span');
     label.textContent = text;
-    scale.append(label);
-  }
+    return label;
+  });
+}
 
-  const track = document.createElement('div');
+function timeTrack(entries, { origin, limit }) {
+  const track = document.createElement('span');
   track.className = 'time-track';
   track.setAttribute('aria-hidden', 'true');
   for (const block of entries) {
@@ -69,6 +71,47 @@ export function renderTimeline(axis, list, input, plan, previous = null) {
     bar.style.width = `${100 * (block.end - block.start) / (limit - origin)}%`;
     track.append(bar);
   }
+  return track;
+}
+
+function legendItems(entries, { start, end, origin, limit }) {
+  const items = [['task', 'Task'], ['fixed', 'Fixed'], ['protected', 'Protected'], ['open', 'Open']]
+    .filter(([kind]) => entries.some(block => block.kind === kind));
+  if (origin < start || end < limit) items.push(['outside', 'Outside this plan']);
+  return items.map(([kind, label]) => {
+    const item = document.createElement('span');
+    item.className = kind;
+    item.textContent = label;
+    return item;
+  });
+}
+
+export function renderComparisonTracks(scale, legend, input, plans, previous) {
+  const range = timelineWindow(input, previous);
+  const { origin, limit } = range;
+  const ticks = limit - origin < 60 ? [origin, limit] : [origin, Math.round((origin + limit) / 2), limit];
+  const entryLists = plans.map(timelineEntries);
+  scale.replaceChildren(...tickLabels(ticks.map(timeLabel)));
+  legend.replaceChildren(...legendItems(entryLists.flat(), range));
+  return entryLists.map(entries => {
+    const track = timeTrack(entries, range);
+    track.classList.add('option-track');
+    return track;
+  });
+}
+
+export function renderTimeline(axis, list, input, plan, previous = null) {
+  const range = timelineWindow(input, previous);
+  const { start, end, previousStart, origin, limit } = range;
+  const entries = timelineEntries(timelineDetails(plan.blocks, start, end));
+  const scale = document.createElement('div');
+  scale.className = 'axis-scale';
+  scale.append(...tickLabels([
+    origin < start ? `Previous start · ${timeLabel(origin)}` : timeLabel(origin),
+    end < limit ? `Previous finish · ${timeLabel(limit)}` : timeLabel(limit),
+  ]));
+
+  const track = timeTrack(entries, range);
 
   const caption = document.createElement('p');
   caption.className = 'axis-caption';
@@ -86,15 +129,7 @@ export function renderTimeline(axis, list, input, plan, previous = null) {
 
   const legend = document.createElement('div');
   legend.className = 'legend';
-  const legendItems = [['task', 'Task'], ['fixed', 'Fixed'], ['protected', 'Protected'], ['open', 'Open']]
-    .filter(([kind]) => entries.some(block => block.kind === kind));
-  if (origin < start || end < limit) legendItems.push(['outside', 'Outside this plan']);
-  for (const [kind, label] of legendItems) {
-    const item = document.createElement('span');
-    item.className = kind;
-    item.textContent = label;
-    legend.append(item);
-  }
+  legend.append(...legendItems(entries, range));
   axis.replaceChildren(caption, scale, track, legend);
   list.replaceChildren();
   for (const block of entries) {

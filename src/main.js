@@ -1,5 +1,5 @@
 import { buildPlans, clock, minutes, timelineDetails } from './scheduler.js';
-import { changeSummary, openLabel, renderTimeline, timeLabel } from './timeline.js';
+import { changeSummary, openLabel, renderComparisonTracks, renderTimeline, timeLabel } from './timeline.js';
 
 const $ = selector => document.querySelector(selector);
 const storageKey = 'parallel-days-v1';
@@ -322,6 +322,7 @@ function renderResults() {
     sharedTime.append(item);
   }
   const list = $('#option-list');
+  const tracks = renderComparisonTracks($('#option-scale'), $('#option-legend'), draft.input, draft.plans, draft.previous);
   list.replaceChildren();
   draft.plans.forEach((plan, index) => {
     const card = button('', null, () => {
@@ -346,7 +347,7 @@ function renderResults() {
       line.append(key, document.createTextNode(value));
       facts.append(line);
     }
-    card.append(title, metrics, facts);
+    card.append(title, metrics, tracks[index], facts);
     list.append(card);
   });
   renderSelection();
