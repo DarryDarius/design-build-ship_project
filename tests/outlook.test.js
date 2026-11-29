@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readingProjection, reviseReadingEntry } from '../src/reading-goal.js';
+import { readingBlockFor, readingProjection, reviseReadingEntry } from '../src/reading-goal.js';
 
 test('a reading forecast scales with the scheduled block and weekly target', () => {
   assert.deepEqual(readingProjection(60, 200, 20, 3), { pages: 20, sessions: 10, week: 4 });
@@ -40,4 +40,25 @@ test('reading progress can reach zero and reject impossible entries', () => {
   assert.throws(() => reviseReadingEntry(goal, 'today', 6), /1 to 5/);
   assert.throws(() => reviseReadingEntry(goal, 'today', 0), /1 to 5/);
   assert.throws(() => reviseReadingEntry(goal, 'today', 2.5), /whole number/);
+});
+
+test('a new goal cannot log against an older plan with the same task title', () => {
+  const block = { id: 'task-1', kind: 'task', title: 'Reading' };
+  const goal = { id: 'new-goal', title: 'Reading', taskId: 'task-2', requiresPlanLink: true };
+  const archived = { input: { tasks: [block] }, plan: { blocks: [block] } };
+  assert.equal(readingBlockFor(goal, archived), null);
+  assert.equal(readingBlockFor(goal, { ...archived, readingGoalId: 'old-goal' }), null);
+  assert.equal(readingBlockFor(goal, { ...archived, readingGoalId: null }), null);
+  assert.equal(readingBlockFor(goal, { ...archived, readingGoalId: goal.id }), block);
+  assert.equal(readingBlockFor({ ...goal, requiresPlanLink: undefined }, archived), block);
+});
+
+test('a deferred reading goal cannot take credit from a duplicate task title', () => {
+  const other = { id: 'task-1', kind: 'task', title: 'Reading' };
+  const linked = { id: 'task-2', kind: 'task', title: 'Reading' };
+  const goal = { id: 'goal', title: 'Reading', taskId: linked.id, requiresPlanLink: true };
+  const confirmed = { readingGoalId: goal.id, input: { tasks: [other, linked] }, plan: { blocks: [other] } };
+  assert.equal(readingBlockFor(goal, confirmed), null);
+  assert.equal(readingBlockFor({ ...goal, taskId: 'previous-day' }, confirmed), null);
+  assert.equal(readingBlockFor(goal, { ...confirmed, plan: { blocks: [linked] } }), linked);
 });

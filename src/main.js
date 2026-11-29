@@ -5,7 +5,7 @@ import { matchesReadingGoal, readReadingGoal, remainingReadingText, resetSampleR
 import { connectReadingProgress } from './reading-progress.js';
 
 const $ = selector => document.querySelector(selector);
-const renderOutlook = connectOutlook($('#plan-outlook'));
+const outlook = connectOutlook($('#plan-outlook'));
 const renderReadingProgress = connectReadingProgress($('#reading-progress'));
 const storageKey = 'parallel-days-v1';
 const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -316,7 +316,7 @@ function renderSelection() {
   $('#detail-summary').textContent = openLabel(plan);
   renderTimeline($('#result-axis'), $('#timeline'), draft.input, plan, draft.previous);
   notice('#detail-change', draft.previous ? changeSummary(draft.previous, draft.input, plan).tasks : '');
-  renderOutlook(plan, draft);
+  outlook.renderPlan(plan, draft);
 }
 
 function renderResults() {
@@ -611,7 +611,10 @@ $('#confirm-dialog').addEventListener('close', async () => {
   }
   const plan = draft.plans[selected];
   const pending = draft;
-  const value = { input: draft.input, plan, at: new Date().toISOString() };
+  const value = {
+    input: draft.input, plan, at: new Date().toISOString(),
+    readingGoalId: outlook.goalId(),
+  };
   if (draft.previous) value.lastChange = changeSummary(draft.previous, draft.input, plan);
   saving = true;
   $('#choose-plan').disabled = true;

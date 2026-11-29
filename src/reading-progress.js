@@ -1,4 +1,4 @@
-import { logReadingPages, matchesReadingGoal, pageCount, readReadingGoal, remainingReadingText } from './reading-goal.js';
+import { logReadingPages, matchesReadingGoal, pageCount, readReadingGoal, readingBlockFor, readingSessionKey, remainingReadingText } from './reading-goal.js';
 
 export function connectReadingProgress(root) {
   const heading = root.querySelector('#reading-progress-title');
@@ -18,13 +18,15 @@ export function connectReadingProgress(root) {
     root.hidden = !goal;
     session = null;
     if (!goal) return;
-    const blocks = confirmed.plan.blocks.filter(block => block.kind === 'task' && matchesReadingGoal(goal, block));
-    const block = blocks.find(block => block.id === goal.taskId) || blocks[0];
-    if (block) session = `${confirmed.input.day}:${block.id}`;
+    const block = readingBlockFor(goal, confirmed);
+    if (block) session = readingSessionKey(confirmed.input.day, block.id);
     const logged = goal.entries.find(entry => entry.key === session)?.pages || 0;
     heading.textContent = `Reading goal · ${goal.title}`;
     const remaining = remainingReadingText(goal, block ? block.end - block.start : goal.minutes);
-    summary.textContent = logged ? `You logged ${pageCount(logged)} for this session. ${remaining}` : remaining;
+    const needsConfirmation = goal.pagesLeft && !block &&
+      confirmed.plan.blocks.some(item => item.kind === 'task' && matchesReadingGoal(goal, item));
+    summary.textContent = logged ? `You logged ${pageCount(logged)} for this session. ${remaining}`
+      : needsConfirmation ? `${remaining} Confirm a plan with your saved reading task to log pages.` : remaining;
     entry.hidden = !session || (!goal.pagesLeft && !logged);
     entryLabel.textContent = logged ? 'Edit pages read' : 'Log pages read';
     pages.min = String(Math.max(logged ? 0 : 1, goal.pagesLeft + logged - 10000));
@@ -42,7 +44,7 @@ export function connectReadingProgress(root) {
     save.disabled = true;
     status.textContent = '';
     try {
-      const updated = await logReadingPages(confirmed.input.sample, goal, session, pages.valueAsNumber);
+      const updated = await logReadingPages(active, goal, pages.valueAsNumber);
       if (confirmed === active) {
         goal = updated;
         entry.open = false;

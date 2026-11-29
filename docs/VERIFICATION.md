@@ -1,5 +1,10 @@
 # Parallel Days verification
 
+## Reading-goal recheck · November 29, 2026
+
+- Reproduced and fixed an archived plan recording pages against a replacement book with the same task title. Plans confirmed for the replacement goal can log normally. If two tasks share a title, the linked task must be scheduled before it can receive reading progress.
+- Rechecked goal persistence, projected versus actual pages, same-session corrections, next-day reuse, stale tabs, failed writes, and sample isolation on the full flow. All 18 unit tests passed.
+
 ## Saved reading goals · November 29, 2026
 
 - The browser walkthrough saved a 200-page goal, recorded 20 actual pages, and showed 180 pages and about nine further sessions. Confirming a plan by itself left the page count at 200. Reopening or replanning the same time block kept its existing entry, and saving the same pages twice left the count at 180.

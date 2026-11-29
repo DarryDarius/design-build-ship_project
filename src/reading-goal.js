@@ -24,7 +24,7 @@ export function matchesReadingGoal(goal, task) {
 function makeGoal(task, settings) {
   return {
     id: crypto.randomUUID(), revision: 0, title: task.title.trim(), taskId: task.id,
-    minutes: Number(task.duration), ...settings, entries: [],
+    minutes: Number(task.duration), ...settings, entries: [], requiresPlanLink: true,
   };
 }
 
@@ -37,6 +37,7 @@ function parseGoal(raw) {
   if (!value || typeof value.id !== 'string' || !validInteger(value.revision, 0, Number.MAX_SAFE_INTEGER) ||
       typeof value.title !== 'string' || !value.title.trim() || value.title.length > 60 ||
       typeof value.taskId !== 'string' ||
+      (value.requiresPlanLink !== undefined && typeof value.requiresPlanLink !== 'boolean') ||
       !validInteger(value.minutes, 15, 240) || !validInteger(value.pagesLeft, 0, 10000) ||
       !validInteger(value.pagesPerHour, 1, 300) || !validInteger(value.sessionsPerWeek, 1, 7) ||
       !Array.isArray(value.entries) || !value.entries.every(entry =>
@@ -91,8 +92,25 @@ export function reviseReadingEntry(goal, session, pages) {
   return { ...goal, entries, pagesLeft: available - pages, revision: goal.revision + 1 };
 }
 
-export function logReadingPages(sample, expected, session, pages) {
-  return writeGoal(sample, expected, current => reviseReadingEntry(current, session, pages));
+export function readingBlockFor(goal, confirmed) {
+  if (!goal) return null;
+  if (confirmed.readingGoalId === undefined ? goal.requiresPlanLink : confirmed.readingGoalId !== goal.id) return null;
+  const tasks = confirmed.input.tasks;
+  const namedTasks = tasks.filter(task => matchesReadingGoal(goal, task));
+  const knownTask = tasks.find(task => task.id === goal.taskId);
+  const reading = knownTask || (namedTasks.length === 1 ? namedTasks[0] : null);
+  if (!matchesReadingGoal(goal, reading)) return null;
+  return confirmed.plan.blocks.find(block => block.kind === 'task' && block.id === reading.id) || null;
+}
+
+export const readingSessionKey = (day, taskId) => `${day}:${taskId}`;
+
+export function logReadingPages(confirmed, expected, pages) {
+  return writeGoal(confirmed.input.sample, expected, current => {
+    const block = readingBlockFor(current, confirmed);
+    if (!block) throw new Error('Confirm a plan with this reading goal before logging pages.');
+    return reviseReadingEntry(current, readingSessionKey(confirmed.input.day, block.id), pages);
+  });
 }
 
 export function remainingReadingText(goal, minutes = goal.minutes) {
