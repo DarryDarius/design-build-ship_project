@@ -1,9 +1,12 @@
 import { buildPlans, clock, minutes, timelineDetails } from './scheduler.js';
 import { changeSummary, openLabel, renderComparisonTracks, renderTimeline, timeLabel } from './timeline.js';
 import { connectOutlook } from './outlook.js';
+import { matchesReadingGoal, readReadingGoal, remainingReadingText, resetSampleReadingGoal } from './reading-goal.js';
+import { connectReadingProgress } from './reading-progress.js';
 
 const $ = selector => document.querySelector(selector);
 const renderOutlook = connectOutlook($('#plan-outlook'));
+const renderReadingProgress = connectReadingProgress($('#reading-progress'));
 const storageKey = 'parallel-days-v1';
 const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const minuteNow = (d = new Date()) => d.getHours() * 60 + d.getMinutes();
@@ -84,6 +87,7 @@ function restorePlan(saved, plan) {
 }
 
 function load() {
+  renderHomeReadingGoal();
   try {
     stored = localStorage.getItem(storageKey);
     if (!stored) return;
@@ -187,7 +191,10 @@ function renderRows() {
   input.tasks.forEach((item, index) => {
     const row = document.createElement('div');
     row.className = 'repeat-row task-row';
-    const name = field('Task', 'text', item.title, v => item.title = v);
+    const name = field('Task', 'text', item.title, v => {
+      item.title = v;
+      refreshReadingShortcut();
+    });
     const duration = field('Minutes', 'number', item.duration, v => item.duration = v);
     const presets = document.createElement('div');
     presets.className = 'presets';
@@ -245,6 +252,14 @@ function renderRows() {
     host.append(row);
   });
   add.disabled = input.tasks.length >= 5;
+  refreshReadingShortcut();
+}
+
+function refreshReadingShortcut() {
+  const goal = input.sample ? null : readReadingGoal();
+  const shortcut = $('#add-saved-reading');
+  shortcut.hidden = !goal?.pagesLeft || input.tasks.some(item => matchesReadingGoal(goal, item));
+  shortcut.disabled = input.tasks.length >= 5;
 }
 
 function setStartMode(value) {
@@ -359,6 +374,7 @@ function renderResults() {
 
 function startSample() {
   input = sample();
+  resetSampleReadingGoal(input.tasks.at(-1));
   confirmed.sample = null;
   startNow = false;
   editingPrior = false;
@@ -370,7 +386,13 @@ function showHome() {
   const plan = confirmed.personal;
   resume.hidden = !plan;
   if (plan) resume.textContent = pastPlanNotice(plan) ? 'View previous plan' : 'View my confirmed plan';
+  renderHomeReadingGoal();
   show('intro');
+}
+
+function renderHomeReadingGoal() {
+  const goal = readReadingGoal();
+  notice('#home-reading-goal', goal ? `${goal.title} · ${remainingReadingText(goal)}` : '');
 }
 
 function pastPlanNotice({ input: saved }, now = new Date()) {
@@ -395,6 +417,7 @@ function showConfirmed() {
     : pastNotice || 'Saved in this browser. Tasks are marked complete only when you say they are.';
   $('#confirmed-summary').textContent = openLabel(plan);
   renderTimeline($('#confirmed-axis'), $('#confirmed-timeline'), saved, plan);
+  renderReadingProgress(value);
   $('#last-change').hidden = !lastChange;
   notice('#last-change-time', lastChange?.time || '');
   notice('#last-change-tasks', lastChange?.tasks || '');
@@ -519,6 +542,15 @@ $('#start-time').addEventListener('input', event => {
 });
 $('#end-time').addEventListener('input', event => input.end = event.target.value);
 $('#plan-form').addEventListener('input', () => notice('#form-error', ''));
+$('#add-saved-reading').addEventListener('click', () => {
+  const goal = readReadingGoal();
+  if (!goal?.pagesLeft || input.tasks.length >= 5 || input.tasks.some(item => matchesReadingGoal(goal, item))) return;
+  const next = task(goal.title, goal.minutes);
+  if (input.tasks.length === 1 && !input.tasks[0].title.trim()) input.tasks[0] = next;
+  else input.tasks.push(next);
+  renderRows();
+  $('#task-list .task-row:last-child input').focus();
+});
 for (const add of document.querySelectorAll('[data-add]')) {
   add.addEventListener('click', () => {
     const kind = add.dataset.add;

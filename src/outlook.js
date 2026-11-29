@@ -1,19 +1,4 @@
-export function readingProjection(minutes, pagesLeft, pagesPerHour, sessionsPerWeek) {
-  if (!Number.isInteger(minutes) || minutes < 1 || minutes > 240 ||
-      !Number.isInteger(pagesLeft) || pagesLeft < 1 || pagesLeft > 10000 ||
-      !Number.isInteger(pagesPerHour) || pagesPerHour < 1 || pagesPerHour > 300 ||
-      !Number.isInteger(sessionsPerWeek) || sessionsPerWeek < 1 || sessionsPerWeek > 7) return null;
-
-  const pagesPerBlock = minutes * pagesPerHour;
-  const sessions = Math.ceil(pagesLeft * 60 / pagesPerBlock);
-  return {
-    pages: Math.min(pagesLeft, Math.floor(pagesPerBlock / 60)),
-    sessions,
-    week: Math.ceil(sessions / sessionsPerWeek),
-  };
-}
-
-const pageCount = value => `${value} ${value === 1 ? 'page' : 'pages'}`;
+import { matchesReadingGoal, pageCount, readReadingGoal, readingProjection, remainingReadingText, saveReadingGoal } from './reading-goal.js';
 
 function readingText(projection, pagesLeft, scheduled) {
   const headway = projection.pages === 0 ? 'make a start on the next page' : `get through about ${pageCount(projection.pages)}`;
@@ -46,35 +31,58 @@ export function connectOutlook(root) {
   const meter = get('outlook-meter');
   const quantities = get('outlook-quantities');
   const goalLabel = get('outlook-goal-label');
+  const save = get('outlook-save');
+  const status = get('outlook-save-status');
+  const replacement = get('outlook-replace-note');
   const fields = [pagesLeft, pace, weekly];
-  const goals = new Map();
+  const edits = new Map();
   let draft;
   let plan;
   let choices = [];
+  let savedGoal = null;
+  let saving = false;
 
   function loadGoal() {
-    const example = draft.input.sample && choices.find(item => item.id === task.value)?.title === 'Reading';
-    const values = goals.get(task.value) || (example ? ['200', '20', '3'] : ['', '', '']);
+    const reading = choices.find(item => item.id === task.value);
+    const values = edits.get(task.value) || (matchesReadingGoal(savedGoal, reading)
+      ? [savedGoal.pagesLeft || '', savedGoal.pagesPerHour, savedGoal.sessionsPerWeek] : ['', '', '']);
     fields.forEach((field, index) => field.value = values[index]);
+    status.textContent = '';
+  }
+
+  function settings() {
+    return { pagesLeft: pagesLeft.valueAsNumber, pagesPerHour: pace.valueAsNumber, sessionsPerWeek: weekly.valueAsNumber };
   }
 
   function render() {
     const reading = draft.input.tasks.find(item => item.id === task.value);
     const block = plan.blocks.find(b => b.kind === 'task' && b.id === reading?.id);
+    const values = settings();
     const projection = readingProjection(block ? block.end - block.start : Number(reading?.duration),
-      pagesLeft.valueAsNumber, pace.valueAsNumber, weekly.valueAsNumber);
+      values.pagesLeft, values.pagesPerHour, values.sessionsPerWeek);
+    const matching = matchesReadingGoal(savedGoal, reading);
+    const replacing = savedGoal && reading && (!matching || !savedGoal.pagesLeft);
     basis.hidden = true;
     meter.hidden = true;
     takeaway.hidden = true;
     quantities.hidden = !reading;
+    save.disabled = saving || !projection;
+    save.textContent = replacing ? 'Replace saved goal' : 'Save reading goal';
+    replacement.hidden = !replacing;
     goalLabel.textContent = projection ? 'Edit reading goal' : 'Set a reading goal';
     for (const field of fields) field.setAttribute('aria-invalid', String(!field.validity.valid));
     get('outlook-goal-error').hidden = fields.every(field => field.validity.valid);
 
+    const logged = matching && savedGoal.entries.find(entry => entry.key === `${draft.input.day}:${reading.id}`);
+    if (logged) {
+      text.textContent = `You logged ${pageCount(logged.pages)} for this reading session. ${remainingReadingText(savedGoal)}`;
+      return;
+    }
+
     if (reading && projection) {
-      const pages = pagesLeft.valueAsNumber;
+      const pages = values.pagesLeft;
       text.textContent = readingText(projection, pages, Boolean(block));
-      basis.textContent = `${draft.input.sample ? 'Estimate from example goal' : 'Estimate from your goal'} · ${pages} pages left · ${pace.valueAsNumber} pages/hour · ${weekly.valueAsNumber} sessions/week. Each session is ${block ? block.end - block.start : reading.duration} minutes.`;
+      basis.textContent = `${draft.input.sample ? 'Estimate from example goal' : 'Estimate from your goal'} · ${pages} pages left · ${values.pagesPerHour} pages/hour · ${values.sessionsPerWeek} sessions/week. Each session is ${block ? block.end - block.start : reading.duration} minutes.`;
       basis.hidden = false;
       if (block) {
         const progress = get('outlook-progress');
@@ -93,6 +101,10 @@ export function connectOutlook(root) {
       return;
     }
 
+    if (matching && savedGoal.pagesLeft === 0 && pagesLeft.value === '') {
+      text.textContent = 'You finished this reading goal. If you’re starting another book, enter the new pages left to set a new goal.';
+      return;
+    }
     if (reading) {
       text.textContent = block
         ? 'Give this reading session a clear finish: stop somewhere you can easily resume, and write down one idea you could explain tomorrow. Add your reading pace to see how far this block could take you.'
@@ -104,7 +116,8 @@ export function connectOutlook(root) {
   }
 
   for (const field of fields) field.addEventListener('input', () => {
-    if (task.value) goals.set(task.value, fields.map(input => input.value));
+    if (task.value) edits.set(task.value, fields.map(input => input.value));
+    status.textContent = '';
     render();
   });
   task.addEventListener('change', () => {
@@ -112,10 +125,42 @@ export function connectOutlook(root) {
     render();
   });
 
+  save.addEventListener('click', async () => {
+    const reading = choices.find(item => item.id === task.value);
+    if (saving || !reading) return;
+    const onDraft = draft;
+    const sample = draft.input.sample;
+    saving = true;
+    render();
+    try {
+      const updated = await saveReadingGoal(sample, savedGoal, reading, settings());
+      edits.delete(reading.id);
+      if (draft === onDraft && task.value === reading.id) {
+        savedGoal = updated;
+        loadGoal();
+        status.textContent = sample ? 'Example goal saved for this session.' : 'Saved in this browser. Log pages from the confirmed plan after reading.';
+      }
+    } catch (error) {
+      if (draft === onDraft) status.textContent = error.message;
+    } finally {
+      saving = false;
+      render();
+    }
+  });
+
   return (nextPlan, nextDraft) => {
+    const changedDraft = nextDraft !== draft;
     plan = nextPlan;
     draft = nextDraft;
     const tasks = draft.input.tasks.filter(item => !draft.input.completed.includes(item.id));
+    if (changedDraft) {
+      const latest = readReadingGoal(draft.input.sample);
+      if (savedGoal?.id !== latest?.id || savedGoal?.revision !== latest?.revision) {
+        if (matchesReadingGoal(latest, tasks.find(item => item.id === task.value))) edits.delete(task.value);
+        savedGoal = latest;
+        loadGoal();
+      }
+    }
     if (tasks.length !== choices.length || tasks.some((item, index) =>
       item.id !== choices[index].id || item.title !== choices[index].title)) {
       const previousChoice = task.value;
@@ -123,7 +168,8 @@ export function connectOutlook(root) {
       choices = tasks;
       task.replaceChildren(new Option('Choose a task', ''), ...tasks.map(item => new Option(item.title, item.id)));
       task.value = sameTask ? previousChoice
-        : tasks.find(item => /\b(?:read(?:ing)?|chapter)\b|阅读|读书|看书/i.test(item.title))?.id || '';
+        : (tasks.find(item => matchesReadingGoal(savedGoal, item)) ||
+          tasks.find(item => /\b(?:read(?:ing)?|chapter)\b|阅读|读书|看书/i.test(item.title)))?.id || '';
       if (!sameTask) {
         loadGoal();
         goal.open = false;

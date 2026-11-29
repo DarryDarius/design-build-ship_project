@@ -1,5 +1,10 @@
 # Parallel Days verification
 
+## Saved reading goals · November 29, 2026
+
+- The browser walkthrough saved a 200-page goal, recorded 20 actual pages, and showed 180 pages and about nine further sessions. Confirming a plan by itself left the page count at 200. Reopening or replanning the same time block kept its existing entry, and saving the same pages twice left the count at 180.
+- Checks at 390px and 1440px covered goal reuse on the next day, per-session corrections, two-tab revision conflicts, storage failure, sample isolation, and finishing the book. The confirmed screenshots below show the resulting progress card. All 16 unit tests passed.
+
 ## Look ahead · November 29, 2026
 
 - Reading estimates use the selected plan’s reading duration, pages remaining, reading speed, and weekly frequency. The example’s 60-minute block at 20 pages per hour could cover 20 of 200 pages, with 10 sessions needed and completion by week 4 at three sessions per week.

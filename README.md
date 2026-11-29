@@ -6,7 +6,7 @@ When a student's day changes, Parallel Days shows what still fits and what each 
 
 Choose **Plan the rest of today** to enter your times and tasks, or **See a sample plan** to explore a fictional afternoon. Compare what you can keep and move to later, then confirm one option. Use **Something changed** to select a new start time or mark a task finished and compare again. Personal plans stay in the current browser. The sample stays in the current session.
 
-**Look ahead** turns the selected plan into a concrete next step. Add a reading goal to estimate pages for the selected block and how many sessions or weeks the remaining pages could take at your pace. Reading estimates stay in the current page session.
+**Look ahead** estimates pages and sessions for the selected reading block. Save one reading goal to carry it across days in this browser. After reading, open **Log pages read** on the confirmed plan to enter actual progress. **Add saved reading task** brings that goal into a new day. The sample keeps its own progress for the current page session.
 
 ## What changed since v1
 

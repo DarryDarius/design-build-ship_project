@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readingProjection } from '../src/outlook.js';
+import { readingProjection, reviseReadingEntry } from '../src/reading-goal.js';
 
 test('a reading forecast scales with the scheduled block and weekly target', () => {
   assert.deepEqual(readingProjection(60, 200, 20, 3), { pages: 20, sessions: 10, week: 4 });
@@ -20,4 +20,24 @@ test('a projection requires a real duration, pace, page count, and weekly target
   assert.equal(readingProjection(60, 200, 0, 3), null);
   assert.equal(readingProjection(60, 200, 20, 2.5), null);
   assert.equal(readingProjection(60, 200, 20, 8), null);
+});
+
+test('page updates replace a session’s prior entry and preserve other sessions', () => {
+  const initial = { pagesLeft: 200, revision: 0, entries: [] };
+  const first = reviseReadingEntry(initial, 'first', 20);
+  assert.equal(first.pagesLeft, 180);
+  assert.equal(reviseReadingEntry(first, 'first', 20).pagesLeft, 180);
+  const second = reviseReadingEntry(first, 'second', 10);
+  assert.equal(second.pagesLeft, 170);
+  assert.equal(reviseReadingEntry(second, 'first', 25).pagesLeft, 165);
+  assert.equal(reviseReadingEntry(second, 'first', 0).pagesLeft, 190);
+  assert.equal(initial.pagesLeft, 200);
+});
+
+test('reading progress can reach zero and reject impossible entries', () => {
+  const goal = { pagesLeft: 5, revision: 0, entries: [] };
+  assert.equal(reviseReadingEntry(goal, 'today', 5).pagesLeft, 0);
+  assert.throws(() => reviseReadingEntry(goal, 'today', 6), /1 to 5/);
+  assert.throws(() => reviseReadingEntry(goal, 'today', 0), /1 to 5/);
+  assert.throws(() => reviseReadingEntry(goal, 'today', 2.5), /whole number/);
 });

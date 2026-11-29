@@ -23,6 +23,7 @@
           <div><button id="start-demo" class="button secondary">See a sample plan</button><p>Compare options for a fictional afternoon.</p></div>
         </div>
         <button id="resume-plan" class="text-button" hidden>View my confirmed plan</button>
+        <p id="home-reading-goal" class="notice" hidden></p>
         <p class="hint">Your plans stay in this browser.</p>
         <p id="load-error" class="error-box" role="alert" hidden></p>
       </div>
@@ -60,6 +61,7 @@
           <p id="task-hint" class="hint">Add 1–5 tasks. Use 15–240 whole minutes per task. Put the tasks you want to keep first.</p>
           <div id="task-list" class="repeat-list"></div>
           <button type="button" class="button secondary" data-add="tasks">+ Add a task</button>
+          <button type="button" id="add-saved-reading" class="text-button" hidden>+ Add saved reading task</button>
         </div>
         <details id="time-blocks" class="form-section">
           <summary>Fixed commitments and protected time</summary>
@@ -119,7 +121,10 @@
                 <label>Sessions per week<input id="outlook-weekly" type="number" min="1" max="7" step="1" inputmode="numeric"></label>
               </div>
               <p id="outlook-goal-error" class="outlook-error" role="alert" hidden>Use whole numbers for 1–10,000 pages left, 1–300 pages per hour, and 1–7 sessions per week.</p>
-              <p class="hint">Goals stay in this session. The estimate assumes the same reading time and pace for each session.</p>
+              <p id="outlook-replace-note" class="hint" hidden>Saving replaces the previous goal and its progress records.</p>
+              <button id="outlook-save" class="button secondary" type="button" disabled>Save reading goal</button>
+              <p id="outlook-save-status" class="hint" role="status"></p>
+              <p class="hint">Save a goal to carry it into your next plan. The estimate assumes the same reading time and pace for each session.</p>
             </details>
           </aside>
           <ol id="timeline" class="timeline"></ol>
@@ -148,6 +153,19 @@
               <button id="quick-edit" class="text-button">Edit details</button>
             </div>
             <div id="quick-finished"></div>
+          </section>
+          <section id="reading-progress" class="plan-outlook" aria-labelledby="reading-progress-title" hidden>
+            <h3 id="reading-progress-title"></h3>
+            <p id="reading-progress-summary" aria-live="polite"></p>
+            <details id="reading-entry">
+              <summary id="reading-entry-label">Log pages read</summary>
+              <form class="reading-entry-form" novalidate>
+                <label>Pages read<input id="reading-pages-read" type="number" min="1" step="1" inputmode="numeric" required></label>
+                <button class="button secondary" type="submit">Save pages read</button>
+              </form>
+              <p id="reading-entry-hint" class="hint" hidden>Enter 0 to remove this entry.</p>
+            </details>
+            <p id="reading-progress-status" class="hint" role="status"></p>
           </section>
           <div id="last-change" class="last-change" hidden><h2>Last change</h2><p id="last-change-time"></p><p id="last-change-tasks"></p></div>
           <div class="confirm-links"><button id="new-day" class="text-button">Plan the rest of today</button><button id="confirmed-sample" class="text-button">See a sample plan</button></div>
