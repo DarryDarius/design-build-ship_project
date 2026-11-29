@@ -1,5 +1,10 @@
 # Parallel Days verification
 
+## Previous-plan navigation · November 29, 2026
+
+- Chromium checks at 390px and 1440px covered returning across days and reopening a plan whose window ended earlier that day. Both open the homepage with **View previous plan**. The previous view preserves the saved timeline and offers **Plan the rest of today** directly.
+- Opening the editor, returning through the logo, and trying a sample left the previous personal plan stored until the user confirmed a replacement. For an active personal plan or a sample, replan and review actions remained available.
+
 ## v2 usability follow-up · November 26, 2026
 
 - Two desktop Chrome participant reports informed the follow-up. Both reported completing independently. A physical-phone trial remains open. [Trial notes](USER_TRIALS.md)

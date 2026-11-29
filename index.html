@@ -107,10 +107,11 @@
       <p id="confirmed-notice" class="lead"></p>
       <div class="confirmed-grid">
         <div>
-          <div class="stack-actions">
+          <div id="current-plan-actions" class="stack-actions">
             <button id="replan" class="button primary" aria-expanded="false" aria-controls="quick-panel">Something changed <span aria-hidden="true">↗</span></button>
             <button id="view-alternatives" class="button secondary">Review alternatives</button>
           </div>
+          <button id="start-today-from-past" class="button primary" hidden>Plan the rest of today <span aria-hidden="true">↗</span></button>
           <section id="quick-panel" class="quick-panel" hidden aria-labelledby="quick-title">
             <h2 id="quick-title">When can you start?</h2>
             <div id="quick-delays" class="quick-actions"></div>

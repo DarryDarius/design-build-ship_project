@@ -101,6 +101,7 @@ function load() {
     value.plan = restorePlan(saved, plan);
     if (typeof value.lastChange?.time !== 'string' || typeof value.lastChange?.tasks !== 'string') delete value.lastChange;
     confirmed.personal = value;
+    if (pastPlanNotice(value)) return showHome();
     input = structuredClone(saved);
     showConfirmed();
   } catch {
@@ -361,33 +362,41 @@ function startSample() {
 }
 
 function showHome() {
-  $('#resume-plan').hidden = !confirmed.personal;
+  const resume = $('#resume-plan');
+  const plan = confirmed.personal;
+  resume.hidden = !plan;
+  if (plan) resume.textContent = pastPlanNotice(plan) ? 'View previous plan' : 'View my confirmed plan';
   show('intro');
 }
 
+function pastPlanNotice({ input: saved }, now = new Date()) {
+  if (saved.sample) return '';
+  if (saved.day !== localDay(now)) return `This plan is from ${saved.day}.`;
+  return minuteNow(now) >= minutes(saved.end) ? 'This plan’s time window has ended.' : '';
+}
+
 function currentConfirmed() {
-  return savedPlan()?.input.sample || savedPlan()?.input.day === localDay();
+  const value = savedPlan();
+  return Boolean(value && !pastPlanNotice(value));
 }
 
 function showConfirmed() {
   const value = savedPlan();
   if (!value) return showHome();
   const { input: saved, plan, lastChange } = value;
-  const expired = !currentConfirmed();
-  const ended = !saved.sample && !expired && minuteNow() >= minutes(saved.end);
-  $('#confirmed-mode').textContent = saved.sample ? 'Sample day · Confirmed' : 'Confirmed';
+  const pastNotice = pastPlanNotice(value);
+  $('#confirmed-mode').textContent = saved.sample ? 'Sample day · Confirmed' : pastNotice ? 'Previous plan' : 'Confirmed';
   $('#confirmed-title').textContent = plan.title;
   $('#confirmed-notice').textContent = saved.sample ? 'Fictional afternoon · Available in this session.'
-    : expired ? `This plan is from ${saved.day}. Start a new plan for today.`
-    : ended ? 'This window has ended. Start a new plan to continue today.'
-    : 'Saved in this browser. Tasks are marked complete only when you say they are.';
+    : pastNotice || 'Saved in this browser. Tasks are marked complete only when you say they are.';
   $('#confirmed-summary').textContent = openLabel(plan);
   renderTimeline($('#confirmed-axis'), $('#confirmed-timeline'), saved, plan);
   $('#last-change').hidden = !lastChange;
   notice('#last-change-time', lastChange?.time || '');
   notice('#last-change-tasks', lastChange?.tasks || '');
-  $('#replan').disabled = expired || ended;
-  $('#view-alternatives').disabled = expired || ended;
+  $('#current-plan-actions').hidden = Boolean(pastNotice);
+  $('#start-today-from-past').hidden = !pastNotice;
+  $('#new-day').hidden = Boolean(pastNotice);
   $('#confirmed-sample').hidden = saved.sample;
   $('#replan').setAttribute('aria-expanded', 'false');
   $('#quick-panel').hidden = true;
@@ -476,6 +485,7 @@ $('#home-link').addEventListener('click', event => {
 });
 $('#start-own').addEventListener('click', startPersonal);
 $('#new-day').addEventListener('click', startPersonal);
+$('#start-today-from-past').addEventListener('click', startPersonal);
 $('#clear-sample').addEventListener('click', startPersonal);
 $('#start-demo').addEventListener('click', startSample);
 $('#confirmed-sample').addEventListener('click', startSample);
