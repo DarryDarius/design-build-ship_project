@@ -100,7 +100,7 @@ export function buildPrompt({ window, available, change, options }) {
 }
 
 // Best-effort limit per server instance. The account spending limit is the hard cap.
-export function createLimiter({ perIp = 5, windowMs = 10 * 60_000, perInstance = 40, instanceWindowMs = 60 * 60_000, now = Date.now } = {}) {
+export function createLimiter({ perIp = 50, windowMs = 10 * 60_000, perInstance = 200, instanceWindowMs = 60 * 60_000, now = Date.now } = {}) {
   const hits = new Map();
   let total = [];
   return function allow(ip) {
