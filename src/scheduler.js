@@ -117,5 +117,16 @@ export function buildPlans(input) {
       `Keep ${kept[0]?.title || 'the essentials'}`;
     return { id: `option-${index + 1}`, title, kept, deferred, ...timing, available, required };
   });
-  return { plans, impossible, available, start, end };
+  return { plans: distinctTitles(plans), impossible, available, start, end };
+}
+
+// Options that share a title are named after a task only they keep.
+function distinctTitles(plans) {
+  const titles = plans.map(plan => {
+    const rivals = plans.filter(other => other !== plan && other.title === plan.title);
+    if (!rivals.length) return plan.title;
+    const own = plan.kept.find(task => rivals.every(other => !other.kept.some(kept => kept.id === task.id)));
+    return own ? `Keep ${own.title}` : plan.title;
+  });
+  return plans.map((plan, index) => ({ ...plan, title: titles[index] }));
 }

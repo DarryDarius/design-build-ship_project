@@ -415,6 +415,11 @@ function showConfirmed() {
   $('#confirmed-title').textContent = plan.title;
   $('#confirmed-notice').textContent = saved.sample ? 'Fictional afternoon · Available in this session.'
     : pastNotice || 'Saved in this browser. Tasks are marked complete only when you say they are.';
+  const deferred = $('#confirmed-deferred');
+  const label = document.createElement('b');
+  label.textContent = 'Move to later';
+  deferred.replaceChildren(label, document.createTextNode(titles(plan.deferred || [])));
+  deferred.hidden = !plan.deferred?.length;
   $('#confirmed-summary').textContent = openLabel(plan);
   renderTimeline($('#confirmed-axis'), $('#confirmed-timeline'), saved, plan);
   renderReadingProgress(value);
@@ -659,7 +664,8 @@ $('#view-alternatives').addEventListener('click', () => {
     compare(next);
     input = next;
     startNow = false;
-    const match = draft.plans.findIndex(plan => plan.title === value.plan.title);
+    const keptIds = plan => plan.kept.map(task => task.id).sort().join();
+    const match = draft.plans.findIndex(plan => keptIds(plan) === keptIds(value.plan));
     if (match >= 0) {
       selected = match;
       renderSelection();

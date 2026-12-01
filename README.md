@@ -17,6 +17,9 @@ Choose **Plan the rest of today** to enter your times and tasks, or **See a samp
 | Total open minutes didn't say when the time was available. | Each option shows both total and longest uninterrupted open time. A shared timeline shows the exact intervals and keeps fixed commitments anchored. |
 | Relative delay shortcuts made it hard to know what was changing. | Each quick action names the resulting start time. Drafts preserve the saved plan. The next confirmation shows the latest change. |
 | In v2 trials, participants had to inspect the timeline to verify that a fixed commitment survived and when the revised plan actually started. | The comparison shows shared commitments above the cards and labels the previous and current start times. |
+| Proposal review: a busy student needs a tool that adds little friction when the day changes. | **Something changed** offers one-tap start times that open the new comparison directly. No account is needed, and plans stay in the browser. |
+| Proposal review: show the trade-offs and the time lost at a glance with a visualization. | Every option card has its own time strip on a shared scale, beside **Keep** and **Move to later**. A replan states the change in available time, for example 210 → 165 min. |
+| Proposal review: how does use change over time, and what shows the tool helps in the long run? | **Look ahead** projects reading progress from the chosen block. A saved reading goal carries across days, and **Log pages read** records actual pages against the projection. |
 
 ## Run locally
 

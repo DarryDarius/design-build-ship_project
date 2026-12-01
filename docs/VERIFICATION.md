@@ -1,5 +1,11 @@
 # Parallel Days verification
 
+## New-user walkthrough · December 1, 2026
+
+- A fresh Chromium profile planned a 1:33–6:00 PM afternoon with one must-do task, three optional tasks, a fixed commitment, and protected time. Two options were both titled **Keep Read seminar paper**, and **Review alternatives** matched the confirmed plan by that title. Options that share a title are now named for the task only they keep, and the confirmed plan is matched by its kept tasks. The case is a unit test.
+- The confirmed view now lists the tasks that plan moves to later. Timeline rows use the page's 12-hour clock.
+- Checks at 390px and 1440px covered confirm, reload, and review alternatives. The sample demo kept its titles and its 210 → 165 minute change. All 20 unit tests passed.
+
 ## Reading-goal recheck · November 29, 2026
 
 - Reproduced and fixed an archived plan recording pages against a replacement book with the same task title. Plans confirmed for the replacement goal can log normally. If two tasks share a title, the linked task must be scheduled before it can receive reading progress.

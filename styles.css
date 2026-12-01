@@ -122,6 +122,8 @@ input[aria-invalid="true"] { border-color: #b25943; }
 .option-metrics { font-size: .73rem; font-weight: 740; color: var(--green); font-variant-numeric: tabular-nums; }
 .option-facts { grid-column: 1 / -1; display: grid; gap: 3px 13px; color: var(--ink); font-size: .83rem; line-height: 1.4; }
 .option-facts b { display: inline-block; min-width: 95px; color: var(--muted); font-size: .72rem; }
+.confirmed-deferred { margin-top: 12px; font-size: .95rem; color: var(--ink); overflow-wrap: anywhere; }
+.confirmed-deferred b { margin-right: 10px; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
 .detail-panel { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 11px; padding: 17px; }
 .timeline-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px 12px; margin-bottom: 12px; }
 .timeline-header p { font-size: .83rem; font-weight: 700; color: var(--green); }

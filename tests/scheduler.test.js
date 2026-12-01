@@ -87,3 +87,25 @@ test('long titles are rejected rather than silently cut off',()=>{
   const x=base(); x.tasks[0].title='A'.repeat(61);
   assert.throws(()=>buildPlans(x),/up to 60 characters/);
 });
+test('every option has a distinct title', () => {
+  assert.deepEqual(buildPlans(base()).plans.map(p => p.title), ['Keep Project', 'Keep Reading', 'Leave room to breathe']);
+  const { plans } = buildPlans({
+    start: '13:33', end: '18:00', completed: [],
+    fixed: [{ id: 'ta', title: 'TA office hours', start: '15:00', end: '16:00' }],
+    protected: [{ id: 'coffee', title: 'Coffee break', start: '16:00', end: '16:15' }],
+    tasks: [
+      { id: 'pset', title: 'Problem set 4', duration: 75, required: true },
+      { id: 'read', title: 'Read seminar paper', duration: 60, required: false },
+      { id: 'reply', title: 'Reply to advisor', duration: 20, required: false },
+      { id: 'laundry', title: 'Laundry', duration: 45, required: false },
+    ],
+  });
+  assert.deepEqual(plans.map(p => p.deferred.map(t => t.id)), [['laundry'], ['reply'], ['read', 'reply', 'laundry']]);
+  assert.deepEqual(plans.map(p => p.title), ['Keep Reply to advisor', 'Keep Laundry', 'Leave room to breathe']);
+});
+test('timeline ranges use the same 12-hour clock as the rest of the page', async () => {
+  const { rangeLabel } = await import('../src/timeline.js');
+  assert.equal(rangeLabel(813, 888), '1:33–2:48 PM');
+  assert.equal(rangeLabel(690, 735), '11:30 AM–12:15 PM');
+  assert.equal(rangeLabel(0, 30), '12:00–12:30 AM');
+});

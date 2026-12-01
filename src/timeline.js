@@ -1,10 +1,16 @@
-import { clock, minutes, timelineDetails } from './scheduler.js';
+import { minutes, timelineDetails } from './scheduler.js';
 
 export function timeLabel(value) {
   const total = typeof value === 'string' ? minutes(value) : value;
   const hour = Math.floor(total / 60);
   const minute = String(total % 60).padStart(2, '0');
   return `${hour % 12 || 12}:${minute} ${hour < 12 ? 'AM' : 'PM'}`;
+}
+
+// "1:33–2:48 PM", or "11:30 AM–12:15 PM" when the range crosses noon.
+export function rangeLabel(start, end) {
+  const [from, to] = [timeLabel(start), timeLabel(end)];
+  return from.slice(-2) === to.slice(-2) ? `${from.slice(0, -3)}–${to}` : `${from}–${to}`;
 }
 
 export function openLabel(plan) {
@@ -137,7 +143,7 @@ export function renderTimeline(axis, list, input, plan, previous = null) {
     row.className = block.kind;
     const time = document.createElement('span');
     time.className = 'interval';
-    time.textContent = `${clock(block.start)}–${clock(block.end)}`;
+    time.textContent = rangeLabel(block.start, block.end);
     const label = document.createElement('div');
     const title = document.createElement('strong');
     title.textContent = block.title;
