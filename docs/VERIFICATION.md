@@ -1,5 +1,10 @@
 # Parallel Days verification
 
+## One-option hint · December 1, 2026
+
+- A plan with only must-do tasks showed one option and no way forward from the comparison. The page now says why there is nothing to trade off and offers **+ Add a task**, which opens the editor with a new optional row focused. With five tasks it points to **Edit details** instead. The hint stays hidden when an optional task doesn't fit, because the warning already names it, and for the sample.
+- Checks at 390px and 1440px covered the hint, adding a task to reach two options and the AI comparison, five must-do tasks, an optional task too long to fit, and the sample. All 27 unit tests passed.
+
 ## AI comparison · December 1, 2026
 
 - Unit tests mock the model to cover request validation, origin and method checks, the rate limit, the token cap, `store: false`, and the incomplete, refused, empty, invalid-key, and insufficient-balance replies. All 27 unit tests passed.

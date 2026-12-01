@@ -324,6 +324,20 @@ function renderSelection() {
   outlook.renderPlan(plan, draft);
 }
 
+// With one option and no optional tasks there is nothing to compare, so say how to get alternatives.
+function renderSingleOptionHint() {
+  const plan = draft.plans[0];
+  const show = draft.plans.length === 1 && !plan.kept.length && !plan.deferred.length;
+  const full = draft.input.tasks.length >= 5;
+  $('#single-option').hidden = !show;
+  $('#single-option-add').hidden = full;
+  if (!show) return;
+  const reason = plan.required.length ? 'Every task here is must-do, so there’s nothing to trade off yet.' : 'No tasks remain in this plan.';
+  $('#single-option-text').textContent = full
+    ? `${reason} Mark a task as optional in Edit details to compare plans.`
+    : `${reason} Add a task, or mark one as optional in Edit details, to compare plans.`;
+}
+
 function renderResults() {
   $('#results-mode').textContent = draft.input.sample ? 'Sample day · Draft' : 'Today · Draft';
   $('#results-lead').textContent = draft.previous
@@ -332,6 +346,7 @@ function renderResults() {
   notice('#results-warning', draft.impossible.length ? `Cannot fit today: ${draft.impossible.join(', ')}.` : '');
   $('#back-confirmed').hidden = !savedPlan();
   aiCompare.render(draft);
+  renderSingleOptionHint();
   const commitments = draft.plans[0].blocks.filter(block => block.kind === 'fixed' || block.kind === 'protected');
   $('#shared-time').hidden = commitments.length === 0;
   const sharedTime = $('#shared-time-list');
@@ -540,6 +555,12 @@ $('#show-saved').addEventListener('click', showConfirmed);
 $('#edit-plan').addEventListener('click', () => {
   input = structuredClone(draft.input);
   edit();
+});
+$('#single-option-add').addEventListener('click', () => {
+  input = structuredClone(draft.input);
+  input.tasks.push(task());
+  edit();
+  $('#task-list .task-row:last-child input').focus();
 });
 $('#start-now').addEventListener('change', event => setStartMode(event.target.checked));
 $('#use-current').addEventListener('click', () => {
