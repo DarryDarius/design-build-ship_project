@@ -33,14 +33,23 @@ function toMinutes(value) {
 // closing "In one line:" label so they can be emphasized.
 export function reportParts(report, titles) {
   const longestFirst = [...titles].sort((a, b) => b.length - a.length);
-  return report.split(/\n+/).map(part => part.trim()).filter(Boolean).map(part => {
+  const parts = [];
+  for (const line of report.split(/\n+/)) {
+    const part = line.trim().replace(/^option\s+\d+\s*[:.\-—–]\s*/i, '');
+    if (!part) continue;
     const title = longestFirst.find(name => part.startsWith(name));
-    if (title) return { label: title, body: part.slice(title.length).replace(/^\s*[—–:-]\s*/, ''), verdict: false };
     const verdict = part.match(/^(In one line:)\s*/i);
-    if (verdict) return { label: verdict[1], body: part.slice(verdict[0].length), verdict: true };
-    return { label: '', body: part, verdict: false };
-  });
+    const previous = parts.at(-1);
+    if (title) parts.push({ label: title, body: part.slice(title.length).replace(/^\s*[—–:-]\s*/, ''), verdict: false });
+    else if (verdict) parts.push({ label: verdict[1], body: part.slice(verdict[0].length), verdict: true });
+    // A line without a label continues the paragraph above it.
+    else if (previous && !previous.verdict) previous.body += (cjk.test(previous.body.at(-1)) || cjk.test(part[0]) ? '' : ' ') + part;
+    else parts.push({ label: '', body: part, verdict: false });
+  }
+  return parts;
 }
+
+const cjk = /[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]/;
 
 const messages = {
   rate_limited: 'You asked for several comparisons in a row. Try again in a few minutes.',

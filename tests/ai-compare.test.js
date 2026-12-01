@@ -57,7 +57,7 @@ test('the payload carries the scheduler facts for every option', () => {
   });
   const prompt = buildPrompt(validateRequest(payload));
   assert.match(prompt, /start moved from 2:00 PM to 2:45 PM; available time went from 210 to 165 min/);
-  assert.match(prompt, /Option 2: Keep Reading\nKeep: Assignment, Reading\nMove to later: Project draft\nOpen time: 60 min total, longest uninterrupted 30 min/);
+  assert.match(prompt, /Option 2\nTitle: Keep Reading\nKeep: Assignment, Reading\nMove to later: Project draft\nOpen time: 60 min total, longest uninterrupted 30 min/);
   assert.match(prompt, /3:30 PM–4:00 PM Open time \(open\)/);
 });
 
@@ -129,10 +129,15 @@ test('the limiter allows a few requests per person and per instance', () => {
 
 test('report paragraphs keep option titles and the closing line separate', () => {
   const titles = ['Keep Read', 'Keep Reading', 'Leave room to breathe'];
-  const parts = reportParts('Keep Reading — two short breaks.\n\nLeave room to breathe: a long stretch.\nIn one line: pages or rest.', titles);
+  const parts = reportParts('Option 1: Keep Reading — two short breaks.\n\nLeave room to breathe: a long stretch.\nIn one line: pages or rest.', titles);
   assert.deepEqual(parts, [
     { label: 'Keep Reading', body: 'two short breaks.', verdict: false },
     { label: 'Leave room to breathe', body: 'a long stretch.', verdict: false },
     { label: 'In one line:', body: 'pages or rest.', verdict: true },
   ]);
+});
+
+test('a label-less line joins the paragraph above it', () => {
+  const parts = reportParts('Keep 读文献 — 稳稳收尾。\n学业推进得扎实。\nKeep Laundry — Easy.\nMostly free.\nIn one line: 取舍。', ['Keep 读文献', 'Keep Laundry']);
+  assert.deepEqual(parts.map(p => p.body), ['稳稳收尾。学业推进得扎实。', 'Easy. Mostly free.', '取舍。']);
 });
