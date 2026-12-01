@@ -8,6 +8,8 @@ Choose **Plan the rest of today** to enter your times and tasks, or **See a samp
 
 **Look ahead** estimates pages and sessions for the selected reading block. Save one reading goal to carry it across days in this browser. After reading, open **Log pages read** on the confirmed plan to enter actual progress. **Add saved reading task** brings that goal into a new day. The sample keeps its own progress for the current page session.
 
+**Compare with AI** asks an OpenAI model to describe how each option on screen would feel, using the scheduler's times and minutes. Nothing is sent until you click it. The serverless route caps tokens and rate-limits requests. See the [security pass](docs/SECURITY_REVIEW.md#ai-comparison-route--december-1-2026).
+
 ## What changed since v1
 
 | Feedback | v2 response |
@@ -20,6 +22,7 @@ Choose **Plan the rest of today** to enter your times and tasks, or **See a samp
 | Proposal review: a busy student needs a tool that adds little friction when the day changes. | **Something changed** offers one-tap start times that open the new comparison directly. No account is needed, and plans stay in the browser. |
 | Proposal review: show the trade-offs and the time lost at a glance with a visualization. | Every option card has its own time strip on a shared scale, beside **Keep** and **Move to later**. A replan states the change in available time, for example 210 → 165 min. |
 | Proposal review: how does use change over time, and what shows the tool helps in the long run? | **Look ahead** projects reading progress from the chosen block. A saved reading goal carries across days, and **Log pages read** records actual pages against the projection. |
+| Proposal review: make the lost and gained time of choosing X over Y simple to assess. | **Compare with AI** turns the computed options into a short comparison of how each rest-of-day would feel. The scheduler still supplies every number, and the report says the timeline is the source of truth. |
 
 ## Run locally
 
@@ -28,7 +31,7 @@ npm test
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000 from this directory. The static app uses browser storage and has no runtime dependencies. The scheduler places each task in one contiguous block and preserves fixed and protected commitments. The existing production deployment uses the Vercel CLI.
+Open http://localhost:8000 from this directory. The static server doesn't run `/api/compare`; use `npx vercel dev` with `OPENAI_API_KEY` set to try the AI comparison locally. The app stores plans in browser storage. Its only dependency is the OpenAI SDK for the comparison route. The scheduler places each task in one contiguous block and preserves fixed and protected commitments. The existing production deployment uses the Vercel CLI.
 
 ## Project fair and submission
 

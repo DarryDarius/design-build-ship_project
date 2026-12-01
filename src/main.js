@@ -3,10 +3,15 @@ import { changeSummary, openLabel, renderComparisonTracks, renderTimeline, timeL
 import { connectOutlook } from './outlook.js';
 import { matchesReadingGoal, readReadingGoal, remainingReadingText, resetSampleReadingGoal } from './reading-goal.js';
 import { connectReadingProgress } from './reading-progress.js';
+import { setupAiCompare } from './ai-compare.js';
 
 const $ = selector => document.querySelector(selector);
 const outlook = connectOutlook($('#plan-outlook'));
 const renderReadingProgress = connectReadingProgress($('#reading-progress'));
+const aiCompare = setupAiCompare({
+  section: $('#ai-compare'), button: $('#ai-compare-run'), status: $('#ai-compare-status'),
+  report: $('#ai-compare-report'), error: $('#ai-compare-error'), getDraft: () => draft,
+});
 const storageKey = 'parallel-days-v1';
 const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const minuteNow = (d = new Date()) => d.getHours() * 60 + d.getMinutes();
@@ -326,6 +331,7 @@ function renderResults() {
     : `${draft.available} min available${draft.plans.length === 1 ? ' · One option fits' : ''}`;
   notice('#results-warning', draft.impossible.length ? `Cannot fit today: ${draft.impossible.join(', ')}.` : '');
   $('#back-confirmed').hidden = !savedPlan();
+  aiCompare.render(draft);
   const commitments = draft.plans[0].blocks.filter(block => block.kind === 'fixed' || block.kind === 'protected');
   $('#shared-time').hidden = commitments.length === 0;
   const sharedTime = $('#shared-time-list');

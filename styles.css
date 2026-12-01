@@ -167,6 +167,22 @@ input[aria-invalid="true"] { border-color: #b25943; }
 #outlook-progress { display: block; width: 100%; height: 9px; margin-top: 4px; accent-color: var(--green); }
 .plan-outlook .outlook-error { color: #7c3321; margin-top: 6px; font-size: .76rem; }
 .choice-footer { margin-top: 12px; }
+.ai-compare { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow-wrap: anywhere; }
+.ai-compare-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.ai-compare-head h2 { font-size: 1.05rem; }
+.ai-compare-head .button { min-height: 40px; padding: 8px 14px; font-size: .88rem; }
+.ai-compare > .hint { margin-top: 6px; font-size: .78rem; }
+.ai-report { margin-top: 10px; display: grid; gap: 8px; }
+.ai-report p { font-size: .9rem; line-height: 1.5; }
+.ai-report strong { color: var(--green); }
+.ai-report .ai-verdict { padding-top: 8px; border-top: 1px solid var(--line); font-weight: 600; }
+.ai-report .hint { font-size: .75rem; }
+.ai-skeleton { display: block; height: .8rem; border-radius: 4px; background: var(--open); animation: ai-pulse 1.4s ease-in-out infinite; }
+.ai-skeleton:nth-child(2) { width: 88%; }
+.ai-skeleton:nth-child(3) { width: 64%; }
+@keyframes ai-pulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .ai-skeleton { animation: none; } }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .stack-actions, .quick-actions, .confirm-links, .dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .quick-panel, .last-change { background: var(--selected); border: 1px solid var(--line); border-radius: 9px; padding: 14px; margin-top: 12px; }
 .quick-panel h2, .last-change h2 { margin-bottom: 9px; }

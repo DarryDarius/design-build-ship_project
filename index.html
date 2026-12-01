@@ -24,7 +24,7 @@
         </div>
         <button id="resume-plan" class="text-button" hidden>View my confirmed plan</button>
         <p id="home-reading-goal" class="notice" hidden></p>
-        <p class="hint">Your plans stay in this browser.</p>
+        <p class="hint">Your plans stay in this browser unless you ask for an AI comparison.</p>
         <p id="load-error" class="error-box" role="alert" hidden></p>
       </div>
       <div class="hero-example" aria-hidden="true">
@@ -98,6 +98,16 @@
             <button id="back-confirmed" class="text-button" hidden>Back to confirmed plan</button>
             <button id="view-outlook" class="text-button outlook-jump">Look ahead <span aria-hidden="true">↓</span></button>
           </div>
+          <section id="ai-compare" class="ai-compare" aria-labelledby="ai-compare-title" hidden>
+            <div class="ai-compare-head">
+              <h2 id="ai-compare-title">How each plan would feel</h2>
+              <button id="ai-compare-run" class="button secondary" type="button">Compare with AI</button>
+            </div>
+            <p class="hint">Sends these options’ task names and times to an OpenAI model to write a short comparison.</p>
+            <p id="ai-compare-status" class="visually-hidden" role="status"></p>
+            <div id="ai-compare-report" class="ai-report" hidden></div>
+            <p id="ai-compare-error" class="error-box" role="alert" hidden></p>
+          </section>
         </div>
         <div class="detail-panel">
           <div class="timeline-header"><h2>Timeline</h2><p id="detail-summary" aria-live="polite" aria-atomic="true"></p></div>
