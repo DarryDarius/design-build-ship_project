@@ -8,7 +8,8 @@ const KINDS = new Set(['task', 'fixed', 'protected', 'open']);
 
 export class RequestError extends Error {}
 
-const clean = value => String(value).replace(/[\u0000-\u001f\u007f]+/g, ' ').trim();
+// Control characters and angle brackets are removed so a field can't break out of <plan_options>.
+const clean = value => String(value).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/[<>]/g, '').trim();
 
 function text(value, max, field) {
   if (typeof value !== 'string' || !clean(value) || clean(value).length > max) {
@@ -166,7 +167,7 @@ export function createHandler({ getClient, model = DEFAULT_MODEL, limiter = crea
         max_output_tokens: MAX_TOKENS,
         reasoning: { effort: 'low' },
         store: false,
-      }, { timeout: 25_000, maxRetries: 1 });
+      }, { timeout: 25_000, maxRetries: 0 });
       const refused = (response.output || []).some(item => item.type === 'message' &&
         (item.content || []).some(part => part.type === 'refusal'));
       const report = (response.output_text || '').trim();
