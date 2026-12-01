@@ -1,7 +1,7 @@
 // Request validation, prompt, rate limit, and handler for POST /api/compare.
 // The scheduler computes every time and minute; the model only describes them.
 
-export const DEFAULT_MODEL = 'gpt-6.2-sol';
+export const DEFAULT_MODEL = 'gpt-6-luna';
 export const MAX_TOKENS = 2000;
 const MAX_BODY_CHARS = 8000;
 const KINDS = new Set(['task', 'fixed', 'protected', 'open']);

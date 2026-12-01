@@ -21,11 +21,11 @@ A fresh, read-only Codex CLI session reviewed the code in an isolated snapshot. 
 
 ## AI comparison route · December 1, 2026
 
-**Compare with AI** sends the options on screen to `POST /api/compare`, a Vercel function that calls OpenAI's `gpt-6.2-sol` through the Responses API and returns a short text comparison. The route reads and changes no stored data, and the app has no accounts, so there is no sign-in to check. It does spend money, so the checks focus on limiting cost and keeping the key secret.
+**Compare with AI** sends the options on screen to `POST /api/compare`, a Vercel function that calls OpenAI's `gpt-6-luna` through the Responses API and returns a short text comparison. The route reads and changes no stored data, and the app has no accounts, so there is no sign-in to check. It does spend money, so the checks focus on limiting cost and keeping the key secret.
 
 | Check | What the route does | How it was verified |
 | --- | --- | --- |
-| Key stays server-side | The function reads `OPENAI_API_KEY` from the Vercel environment. The browser only calls `/api/compare`. Without a key, or once the balance runs out, the route returns 503 and the page explains that the comparison is unavailable. | `git grep` finds no key. A preview HTTP check returned 404 for `/api/_lib/compare.js`. Unit tests cover the missing-key, invalid-key, and insufficient-balance responses. Five real production calls succeeded in 6–8 seconds. |
+| Key stays server-side | The function reads `OPENAI_API_KEY` from the Vercel environment. The browser only calls `/api/compare`. Without a key, or once the balance runs out, the route returns 503 and the page explains that the comparison is unavailable. | `git grep` finds no key. A preview HTTP check returned 404 for `/api/_lib/compare.js`. Unit tests cover the missing-key, invalid-key, and insufficient-balance responses. Real production calls succeeded in 3–8 seconds. |
 | Token cap | `max_output_tokens` is 2,000 with low reasoning effort. The prompt asks for under 120 words. Incomplete replies and refusals are discarded. | Unit tests assert the cap and the 502 for incomplete, refused, and empty replies. |
 | Rate limit | Five comparisons per IP address every 10 minutes and 40 per server instance per hour. The counter lives in memory, so a new instance starts fresh. The account spending limit is the hard cap. | A unit test covers the per-IP and per-instance limits and the reset. |
 | Spending limit | Billing uses prepaid OpenAI credit, so spending stops when the balance runs out. The dashboard's monthly budget was $100 on December 1. | **Pending:** lower the monthly budget and confirm auto-recharge is off. |

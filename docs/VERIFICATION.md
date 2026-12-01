@@ -5,6 +5,7 @@
 - Unit tests mock the model to cover request validation, origin and method checks, the rate limit, the token cap, `store: false`, and the incomplete, refused, empty, invalid-key, and insufficient-balance replies. All 27 unit tests passed.
 - Simulated replies at 390px and 1440px covered idle, loading, error with retry, and finished states. Switching options kept the report without a second request. A new draft cleared it. No request was sent before the click. At 390px, **Choose this plan** stayed on the first screen.
 - Five real `gpt-6.2-sol` calls on production returned in 6–8 seconds. The first reply numbered each option and restated the task lists. The prompt now labels titles separately and asks for a nickname plus one sentence on how each day would feel. A Chinese plan then produced a Chinese comparison. Lines that wrap without a title join the paragraph above.
+- The default model is now `gpt-6-luna`, the lowest-cost current model. Real calls for the sample and for the Chinese plan returned in 3–5 seconds, with the same format and only the facts given. Setting `OPENAI_MODEL` in Vercel overrides the default.
 
 ## New-user walkthrough · December 1, 2026
 
